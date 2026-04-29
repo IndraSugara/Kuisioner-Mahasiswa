@@ -1,0 +1,36 @@
+<!-- 2301020082_kaprodi_dashboard.html - Dashboard Kaprodi oleh 2301020082 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Dashboard Kaprodi{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+    <a href="{% url 'kaprodi_dashboard' %}" class="active">Dashboard</a>
+    <a href="{% url 'kaprodi_periode' %}">Periode Kuisioner</a>
+    <a href="{% url 'kaprodi_pertanyaan' %}">Pertanyaan</a>
+    <a href="{% url 'kaprodi_summary' %}">Summary</a>
+    <a href="{% url 'kaprodi_jawaban' %}">Jawaban Mahasiswa</a>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Dashboard Kaprodi</h2>
+        {% if prodi %}
+        <p style="color: #7f8c8d; margin-bottom: 20px;">Prodi: <strong>{{ prodi.nama_prodi }}</strong></p>
+        {% else %}
+        <div class="alert alert-warning">Anda belum ditugaskan ke prodi manapun.</div>
+        {% endif %}
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>{{ total_pertanyaan }}</h3>
+                <p>Total Pertanyaan</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_periode }}</h3>
+                <p>Total Periode</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

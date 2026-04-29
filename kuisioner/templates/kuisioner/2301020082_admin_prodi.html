@@ -1,0 +1,144 @@
+<!-- 2301020082_admin_prodi.html - Kelola Prodi oleh 2301020082 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Kelola Prodi - Admin{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'admin_users' %}">Kelola User</a>
+    <a href="{% url 'admin_fakultas' %}">Kelola Fakultas</a>
+    <a href="{% url 'admin_jurusan' %}">Kelola Jurusan</a>
+    <a href="{% url 'admin_prodi' %}" class="active">Kelola Prodi</a>
+    <a href="{% url 'admin_mahasiswa' %}">Kelola Mahasiswa</a>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Kelola Prodi</h2>
+        <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='block'">Tambah Prodi</button>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama Prodi</th>
+                    <th>Jurusan</th>
+                    <th>Kaprodi</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prodi in prodi_list %}
+                <tr>
+                    <td>{{ prodi.id_prodi }}</td>
+                    <td>{{ prodi.nama_prodi }}</td>
+                    <td>{{ prodi.jurusan.nama_jurusan }}</td>
+                    <td>{{ prodi.user_kaprodi.nama_user|default:"-" }}</td>
+                    <td>
+                        <button class="btn btn-warning" onclick="editProdi({{ prodi.id_prodi }}, '{{ prodi.nama_prodi }}', {{ prodi.jurusan.id_jurusan }}, '{{ prodi.user_kaprodi.id_user|default:"" }}')">Edit</button>
+                        <form method="POST" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id_prodi" value="{{ prodi.id_prodi }}">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Yakin hapus prodi ini?')">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align: center; color: #999;">Belum ada data prodi</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tambah -->
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Tambah Prodi Baru</h3>
+            <span class="close" onclick="document.getElementById('addModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <label>Nama Prodi</label>
+                <input type="text" name="nama_prodi" required>
+            </div>
+            <div class="form-group">
+                <label>Jurusan</label>
+                <select name="id_jurusan" required>
+                    <option value="">-- Pilih Jurusan --</option>
+                    {% for jurusan in jurusan_list %}
+                    <option value="{{ jurusan.id_jurusan }}">{{ jurusan.nama_jurusan }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Kaprodi</label>
+                <select name="id_user_kaprodi">
+                    <option value="">-- Pilih Kaprodi --</option>
+                    {% for kaprodi in kaprodi_list %}
+                    <option value="{{ kaprodi.id_user }}">{{ kaprodi.nama_user }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Simpan</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Edit -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Prodi</h3>
+            <span class="close" onclick="document.getElementById('editModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="id_prodi" id="edit_id_prodi">
+            <div class="form-group">
+                <label>Nama Prodi</label>
+                <input type="text" name="nama_prodi" id="edit_nama_prodi" required>
+            </div>
+            <div class="form-group">
+                <label>Jurusan</label>
+                <select name="id_jurusan" id="edit_id_jurusan" required>
+                    {% for jurusan in jurusan_list %}
+                    <option value="{{ jurusan.id_jurusan }}">{{ jurusan.nama_jurusan }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Kaprodi</label>
+                <select name="id_user_kaprodi" id="edit_id_user_kaprodi">
+                    <option value="">-- Pilih Kaprodi --</option>
+                    {% for kaprodi in kaprodi_list %}
+                    <option value="{{ kaprodi.id_user }}">{{ kaprodi.nama_user }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Update</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editProdi(id, nama, jurusanId, kaprodiId) {
+    document.getElementById('edit_id_prodi').value = id;
+    document.getElementById('edit_nama_prodi').value = nama;
+    document.getElementById('edit_id_jurusan').value = jurusanId;
+    document.getElementById('edit_id_user_kaprodi').value = kaprodiId;
+    document.getElementById('editModal').style.display = 'block';
+}
+window.onclick = function(e) {
+    if (e.target.classList.contains('modal')) e.target.style.display = 'none';
+}
+</script>
+{% endblock %}

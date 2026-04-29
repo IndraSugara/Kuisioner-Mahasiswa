@@ -1,0 +1,200 @@
+<!-- 2301020084_base.html - Template dasar oleh 2301020084 -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistem Kuisioner FTTK{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f5f5f5; 
+            min-height: 100vh; 
+            color: #333;
+        }
+        
+        /* Navbar */
+        .navbar { 
+            background: #2c3e50; 
+            padding: 15px 30px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar h1 { font-size: 1.3rem; color: #fff; font-weight: 600; }
+        .navbar-right { display: flex; align-items: center; gap: 15px; }
+        .navbar-right span { color: #ecf0f1; font-size: 0.9rem; }
+        .navbar a { 
+            color: #fff; 
+            text-decoration: none; 
+            padding: 8px 16px; 
+            border-radius: 4px; 
+            transition: background 0.2s;
+            font-size: 0.9rem;
+        }
+        .navbar a.logout { background: #c0392b; }
+        .navbar a.logout:hover { background: #a93226; }
+        
+        /* Container */
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        
+        /* Card */
+        .card { 
+            background: #fff; 
+            border-radius: 8px; 
+            padding: 25px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .card h2 { 
+            color: #2c3e50; 
+            margin-bottom: 20px; 
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background: #f8f9fa; color: #2c3e50; font-weight: 600; font-size: 0.9rem; }
+        tr:hover { background: #f8f9fa; }
+        td { font-size: 0.9rem; }
+        
+        /* Buttons */
+        .btn { 
+            padding: 8px 16px; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 0.85rem; 
+            transition: all 0.2s; 
+            text-decoration: none; 
+            display: inline-block;
+        }
+        .btn-primary { background: #3498db; color: #fff; }
+        .btn-primary:hover { background: #2980b9; }
+        .btn-success { background: #27ae60; color: #fff; }
+        .btn-success:hover { background: #219a52; }
+        .btn-danger { background: #e74c3c; color: #fff; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-warning { background: #f39c12; color: #fff; }
+        .btn-warning:hover { background: #d68910; }
+        .btn-secondary { background: #95a5a6; color: #fff; }
+        .btn-secondary:hover { background: #7f8c8d; }
+        
+        /* Form */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #2c3e50; font-weight: 500; font-size: 0.9rem; }
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; 
+            padding: 10px 12px; 
+            border: 1px solid #ddd; 
+            border-radius: 4px; 
+            background: #fff; 
+            color: #333; 
+            font-size: 0.9rem;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { 
+            outline: none; 
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52,152,219,0.2);
+        }
+        .form-group select option { padding: 10px; }
+        
+        /* Alerts */
+        .alert { padding: 12px 15px; border-radius: 4px; margin-bottom: 20px; font-size: 0.9rem; }
+        .alert-success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .alert-error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .alert-warning { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; }
+        .alert-info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { 
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 8px; 
+            text-align: center;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .stat-card h3 { font-size: 2rem; color: #3498db; margin-bottom: 5px; }
+        .stat-card p { color: #7f8c8d; font-size: 0.85rem; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { 
+            background: #fff; 
+            max-width: 500px; 
+            margin: 50px auto; 
+            padding: 25px; 
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e0e0e0; }
+        .modal-header h3 { color: #2c3e50; font-size: 1.1rem; }
+        .close { font-size: 1.5rem; cursor: pointer; color: #999; }
+        .close:hover { color: #333; }
+        
+        /* Sidebar */
+        .sidebar { 
+            position: fixed; 
+            left: 0; 
+            top: 60px; 
+            width: 220px; 
+            height: calc(100vh - 60px); 
+            background: #fff; 
+            padding: 20px 0; 
+            border-right: 1px solid #e0e0e0;
+            box-shadow: 1px 0 3px rgba(0,0,0,0.05);
+        }
+        .sidebar a { 
+            display: block; 
+            padding: 12px 20px; 
+            color: #555; 
+            text-decoration: none; 
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar a:hover, .sidebar a.active { 
+            background: #f8f9fa; 
+            color: #3498db;
+            border-left-color: #3498db;
+        }
+        .main-content { margin-left: 240px; padding: 20px; }
+        
+        @media (max-width: 768px) { 
+            .sidebar { display: none; } 
+            .main-content { margin-left: 0; } 
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Sistem Kuisioner FTTK</h1>
+        <div class="navbar-right">
+            {% if request.session.user_name %}
+                <span>{{ request.session.user_name }} ({{ request.session.user_role }})</span>
+                <a href="{% url 'logout' %}" class="logout">Logout</a>
+            {% endif %}
+        </div>
+    </nav>
+    
+    {% if messages %}
+        <div class="container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    {% block content %}{% endblock %}
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

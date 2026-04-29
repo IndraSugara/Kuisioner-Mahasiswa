@@ -1,0 +1,40 @@
+<!-- 2301020084_pimpinan_dashboard.html - Dashboard Pimpinan oleh 2301020084 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Dashboard Pimpinan{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>Dashboard Pimpinan</h2>
+        <p style="color: #7f8c8d; margin-bottom: 20px;">Lihat summary pengisian kuisioner per periode</p>
+        
+        <h3 style="font-size: 1.1rem; color: #2c3e50; margin-bottom: 15px;">Daftar Periode Kuisioner</h3>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Periode</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for periode in periodes %}
+                <tr>
+                    <td>{{ periode.keterangan }}</td>
+                    <td>
+                        <span style="padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; background: {% if periode.status_periode == 'aktif' %}#d4edda; color: #155724;{% else %}#f8d7da; color: #721c24;{% endif %}">
+                            {{ periode.status_periode }}
+                        </span>
+                    </td>
+                    <td><a href="{% url 'pimpinan_summary' periode.id_periode %}" class="btn btn-primary">Lihat Summary</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" style="text-align: center; color: #999;">Belum ada periode kuisioner.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+<!-- 2301020082_kaprodi_jawaban.html - Jawaban Mahasiswa oleh 2301020082 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Jawaban Mahasiswa - Kaprodi{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+    <a href="{% url 'kaprodi_dashboard' %}">Dashboard</a>
+    <a href="{% url 'kaprodi_periode' %}">Periode Kuisioner</a>
+    <a href="{% url 'kaprodi_pertanyaan' %}">Pertanyaan</a>
+    <a href="{% url 'kaprodi_summary' %}">Summary</a>
+    <a href="{% url 'kaprodi_jawaban' %}" class="active">Jawaban Mahasiswa</a>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Jawaban Mahasiswa</h2>
+        <p style="color: #7f8c8d; margin-bottom: 15px;">Prodi: <strong>{{ prodi.nama_prodi }}</strong></p>
+        
+        <form method="GET" style="margin-bottom: 20px;">
+            <div class="form-group" style="max-width: 400px;">
+                <label>Pilih Periode</label>
+                <select name="periode" onchange="this.form.submit()">
+                    <option value="">-- Pilih Periode --</option>
+                    {% for periode in periodes %}
+                    <option value="{{ periode.id_periode }}" {% if selected_periode.id_periode == periode.id_periode %}selected{% endif %}>{{ periode.keterangan }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+        
+        {% if selected_periode %}
+        <div class="alert alert-info">Menampilkan jawaban untuk periode: <strong>{{ selected_periode.keterangan }}</strong></div>
+        
+        {% for item in jawaban_data %}
+        <div class="card" style="margin-top: 15px; border-left: 4px solid #27ae60;">
+            <p style="font-weight: 600; color: #2c3e50; margin-bottom: 10px;">{{ item.mahasiswa.nim }} - {{ item.mahasiswa.nama_mahasiswa }}</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pertanyaan</th>
+                        <th>Jawaban</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for jawaban in item.jawaban_list %}
+                    <tr>
+                        <td>{{ jawaban.pertanyaan }}</td>
+                        <td>{{ jawaban.jawaban }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% empty %}
+        <p style="color: #999; text-align: center; padding: 30px;">Belum ada mahasiswa yang mengisi kuisioner pada periode ini.</p>
+        {% endfor %}
+        {% else %}
+        <p style="color: #999; text-align: center; padding: 30px;">Silakan pilih periode untuk melihat jawaban.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

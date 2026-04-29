@@ -1,0 +1,45 @@
+<!-- 2301020084_admin_dashboard.html - Dashboard admin oleh 2301020084 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Dashboard Admin{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+    <a href="{% url 'admin_dashboard' %}" class="active">Dashboard</a>
+    <a href="{% url 'admin_users' %}">Kelola User</a>
+    <a href="{% url 'admin_fakultas' %}">Kelola Fakultas</a>
+    <a href="{% url 'admin_jurusan' %}">Kelola Jurusan</a>
+    <a href="{% url 'admin_prodi' %}">Kelola Prodi</a>
+    <a href="{% url 'admin_mahasiswa' %}">Kelola Mahasiswa</a>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Dashboard Admin</h2>
+        <p style="color: #7f8c8d; margin-bottom: 20px;">Selamat datang di panel administrasi Sistem Kuisioner FTTK</p>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>{{ total_users }}</h3>
+                <p>Total User</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_fakultas }}</h3>
+                <p>Total Fakultas</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_jurusan }}</h3>
+                <p>Total Jurusan</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_prodi }}</h3>
+                <p>Total Prodi</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_mahasiswa }}</h3>
+                <p>Total Mahasiswa</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

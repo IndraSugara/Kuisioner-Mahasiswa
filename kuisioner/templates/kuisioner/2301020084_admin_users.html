@@ -1,0 +1,137 @@
+<!-- 2301020084_admin_users.html - Kelola User oleh 2301020084 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Kelola User - Admin{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'admin_users' %}" class="active">Kelola User</a>
+    <a href="{% url 'admin_fakultas' %}">Kelola Fakultas</a>
+    <a href="{% url 'admin_jurusan' %}">Kelola Jurusan</a>
+    <a href="{% url 'admin_prodi' %}">Kelola Prodi</a>
+    <a href="{% url 'admin_mahasiswa' %}">Kelola Mahasiswa</a>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Kelola User</h2>
+        <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='block'">Tambah User</button>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama User</th>
+                    <th>Role</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id_user }}</td>
+                    <td>{{ user.nama_user }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" onclick="editUser({{ user.id_user }}, '{{ user.nama_user }}', '{{ user.role }}')">Edit</button>
+                        <form method="POST" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id_user" value="{{ user.id_user }}">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus user ini?')">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align: center; color: #999;">Belum ada data user</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tambah -->
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Tambah User Baru</h3>
+            <span class="close" onclick="document.getElementById('addModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <label>Nama User</label>
+                <input type="text" name="nama_user" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select name="role" required>
+                    <option value="">-- Pilih Role --</option>
+                    <option value="admin">Admin</option>
+                    <option value="kaprodi">Kaprodi</option>
+                    <option value="mahasiswa">Mahasiswa</option>
+                    <option value="pimpinan">Pimpinan</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Simpan</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Edit -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit User</h3>
+            <span class="close" onclick="document.getElementById('editModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="id_user" id="edit_id_user">
+            <div class="form-group">
+                <label>Nama User</label>
+                <input type="text" name="nama_user" id="edit_nama_user" required>
+            </div>
+            <div class="form-group">
+                <label>Password (Kosongkan jika tidak ingin mengubah)</label>
+                <input type="password" name="password">
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select name="role" id="edit_role" required>
+                    <option value="admin">Admin</option>
+                    <option value="kaprodi">Kaprodi</option>
+                    <option value="mahasiswa">Mahasiswa</option>
+                    <option value="pimpinan">Pimpinan</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Update</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editUser(id, nama, role) {
+    document.getElementById('edit_id_user').value = id;
+    document.getElementById('edit_nama_user').value = nama;
+    document.getElementById('edit_role').value = role;
+    document.getElementById('editModal').style.display = 'block';
+}
+
+window.onclick = function(e) {
+    if (e.target.classList.contains('modal')) {
+        e.target.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

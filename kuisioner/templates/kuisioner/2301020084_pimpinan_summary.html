@@ -1,0 +1,44 @@
+<!-- 2301020084_pimpinan_summary.html - Summary Pimpinan oleh 2301020084 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Summary Kuisioner - Pimpinan{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>Summary Pengisian Kuisioner</h2>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            <p style="margin: 0;"><strong>Periode:</strong> {{ periode.keterangan }}</p>
+        </div>
+        
+        {% for item in summary_data %}
+        <div class="card" style="margin-top: 15px; border-left: 4px solid #3498db;">
+            <p style="font-weight: 600; color: #2c3e50; margin-bottom: 5px;">{{ item.pertanyaan.pertanyaan }}</p>
+            <p style="font-size: 0.85rem; color: #7f8c8d; margin-bottom: 15px;">Prodi: {{ item.prodi }}</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pilihan Jawaban</th>
+                        <th style="width: 100px; text-align: center;">Jumlah</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pil in item.pilihan_summary %}
+                    <tr>
+                        <td>{{ pil.pilihan.deskripsi_pilihan }}</td>
+                        <td style="text-align: center; font-weight: 600;">{{ pil.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% empty %}
+        <p style="color: #999; text-align: center; padding: 30px;">Tidak ada data pengisian pada periode ini.</p>
+        {% endfor %}
+        
+        <div style="margin-top: 20px;">
+            <a href="{% url 'pimpinan_dashboard' %}" class="btn btn-secondary">Kembali</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

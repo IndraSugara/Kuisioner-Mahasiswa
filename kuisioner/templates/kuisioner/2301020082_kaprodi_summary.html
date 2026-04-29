@@ -1,0 +1,63 @@
+<!-- 2301020082_kaprodi_summary.html - Summary Kuisioner oleh 2301020082 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Summary Kuisioner - Kaprodi{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+    <a href="{% url 'kaprodi_dashboard' %}">Dashboard</a>
+    <a href="{% url 'kaprodi_periode' %}">Periode Kuisioner</a>
+    <a href="{% url 'kaprodi_pertanyaan' %}">Pertanyaan</a>
+    <a href="{% url 'kaprodi_summary' %}" class="active">Summary</a>
+    <a href="{% url 'kaprodi_jawaban' %}">Jawaban Mahasiswa</a>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Summary Pengisian Kuisioner</h2>
+        <p style="color: #7f8c8d; margin-bottom: 15px;">Prodi: <strong>{{ prodi.nama_prodi }}</strong></p>
+        
+        <form method="GET" style="margin-bottom: 20px;">
+            <div class="form-group" style="max-width: 400px;">
+                <label>Pilih Periode</label>
+                <select name="periode" onchange="this.form.submit()">
+                    <option value="">-- Pilih Periode --</option>
+                    {% for periode in periodes %}
+                    <option value="{{ periode.id_periode }}" {% if selected_periode.id_periode == periode.id_periode %}selected{% endif %}>{{ periode.keterangan }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+        
+        {% if selected_periode %}
+        <div class="alert alert-info">Menampilkan summary untuk periode: <strong>{{ selected_periode.keterangan }}</strong></div>
+        
+        {% for item in summary_data %}
+        <div class="card" style="margin-top: 15px; border-left: 4px solid #3498db;">
+            <p style="font-weight: 600; color: #2c3e50; margin-bottom: 15px;">{{ item.pertanyaan.pertanyaan }}</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pilihan Jawaban</th>
+                        <th style="width: 100px; text-align: center;">Jumlah</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pil in item.pilihan_summary %}
+                    <tr>
+                        <td>{{ pil.pilihan.deskripsi_pilihan }}</td>
+                        <td style="text-align: center; font-weight: 600;">{{ pil.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% empty %}
+        <p style="color: #999; text-align: center; padding: 30px;">Tidak ada pertanyaan untuk periode ini.</p>
+        {% endfor %}
+        {% else %}
+        <p style="color: #999; text-align: center; padding: 30px;">Silakan pilih periode untuk melihat summary.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

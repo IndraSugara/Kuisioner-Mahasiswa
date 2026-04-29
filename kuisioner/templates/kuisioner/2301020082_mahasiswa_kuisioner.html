@@ -1,0 +1,73 @@
+<!-- 2301020082_mahasiswa_kuisioner.html - Form kuisioner oleh 2301020082 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Isi Kuisioner - Mahasiswa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>{% if already_submitted %}Jawaban Kuisioner{% else %}Isi Kuisioner{% endif %}</h2>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            <p style="margin: 0;"><strong>Periode:</strong> {{ periode.keterangan }}</p>
+            <p style="margin: 5px 0 0;"><strong>Mahasiswa:</strong> {{ mahasiswa.nim }} - {{ mahasiswa.nama_mahasiswa }}</p>
+            {% if already_submitted %}
+            <p style="margin: 10px 0 0; color: #27ae60;"><strong>Status:</strong> Kuisioner sudah diisi</p>
+            {% endif %}
+        </div>
+        
+        {% if already_submitted %}
+        <div class="alert alert-success">Anda sudah mengisi kuisioner ini. Berikut adalah jawaban Anda.</div>
+        
+        {% for item in pertanyaan_data %}
+        <div class="card" style="margin-top: 15px; border-left: 4px solid #3498db;">
+            <p style="font-weight: 600; color: #2c3e50; margin-bottom: 15px;">{{ forloop.counter }}. {{ item.pertanyaan.pertanyaan }}</p>
+            
+            {% for pilihan in item.pilihan_list %}
+            <div style="display: flex; align-items: center; padding: 10px 15px; margin-bottom: 5px; background: {% if item.selected == pilihan.id_pilihan_jawaban %}#d4edda{% else %}#f8f9fa{% endif %}; border-radius: 4px; border: 1px solid {% if item.selected == pilihan.id_pilihan_jawaban %}#27ae60{% else %}#e0e0e0{% endif %};">
+                {% if item.selected == pilihan.id_pilihan_jawaban %}
+                <span style="margin-right: 10px; color: #27ae60; font-weight: bold;">[v]</span>
+                {% else %}
+                <span style="margin-right: 10px; color: #999;">[ ]</span>
+                {% endif %}
+                <span style="color: {% if item.selected == pilihan.id_pilihan_jawaban %}#155724{% else %}#666{% endif %};">{{ pilihan.deskripsi_pilihan }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% empty %}
+        <p style="color: #999; text-align: center;">Tidak ada pertanyaan.</p>
+        {% endfor %}
+        
+        <div style="margin-top: 20px;">
+            <a href="{% url 'mahasiswa_dashboard' %}" class="btn btn-primary">Kembali ke Dashboard</a>
+        </div>
+        
+        {% else %}
+        <form method="POST">
+            {% csrf_token %}
+            
+            {% for item in pertanyaan_data %}
+            <div class="card" style="margin-top: 15px; border-left: 4px solid #3498db;">
+                <p style="font-weight: 600; color: #2c3e50; margin-bottom: 15px;">{{ forloop.counter }}. {{ item.pertanyaan.pertanyaan }}</p>
+                
+                {% for pilihan in item.pilihan_list %}
+                <label style="display: flex; align-items: center; padding: 10px 15px; margin-bottom: 5px; background: #f8f9fa; border-radius: 4px; cursor: pointer; transition: all 0.2s; border: 1px solid #e0e0e0;">
+                    <input type="radio" name="pertanyaan_{{ item.pertanyaan.id_pertanyaan }}" value="{{ pilihan.id_pilihan_jawaban }}" required style="margin-right: 10px; width: 16px; height: 16px;">
+                    <span style="color: #333;">{{ pilihan.deskripsi_pilihan }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% empty %}
+            <p style="color: #999; text-align: center; padding: 30px;">Tidak ada pertanyaan untuk prodi Anda pada periode ini.</p>
+            {% endfor %}
+            
+            {% if pertanyaan_data %}
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn btn-success">Simpan Jawaban</button>
+                <a href="{% url 'mahasiswa_dashboard' %}" class="btn btn-secondary">Kembali</a>
+            </div>
+            {% endif %}
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

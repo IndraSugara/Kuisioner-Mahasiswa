@@ -1,0 +1,156 @@
+<!-- 2301020082_admin_mahasiswa.html - Kelola Mahasiswa oleh 2301020082 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Kelola Mahasiswa - Admin{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'admin_users' %}">Kelola User</a>
+    <a href="{% url 'admin_fakultas' %}">Kelola Fakultas</a>
+    <a href="{% url 'admin_jurusan' %}">Kelola Jurusan</a>
+    <a href="{% url 'admin_prodi' %}">Kelola Prodi</a>
+    <a href="{% url 'admin_mahasiswa' %}" class="active">Kelola Mahasiswa</a>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Kelola Mahasiswa</h2>
+        <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='block'">Tambah Mahasiswa</button>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>NIM</th>
+                    <th>Nama Mahasiswa</th>
+                    <th>User Account</th>
+                    <th>Prodi</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mhs in mahasiswa_list %}
+                <tr>
+                    <td>{{ mhs.nim }}</td>
+                    <td>{{ mhs.nama_mahasiswa }}</td>
+                    <td>{{ mhs.user.nama_user|default:"-" }}</td>
+                    <td>{{ mhs.prodi.nama_prodi|default:"-" }}</td>
+                    <td>
+                        <button class="btn btn-warning edit-btn" data-nim="{{ mhs.nim }}" data-nama="{{ mhs.nama_mahasiswa }}" data-user="{{ mhs.user.id_user|default:'' }}" data-prodi="{{ mhs.prodi.id_prodi|default:'' }}">Edit</button>
+                        <form method="POST" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="nim" value="{{ mhs.nim }}">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Yakin hapus mahasiswa ini?')">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align: center; color: #999;">Belum ada data mahasiswa</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tambah -->
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Tambah Mahasiswa Baru</h3>
+            <span class="close" onclick="document.getElementById('addModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <label>NIM</label>
+                <input type="text" name="nim" required>
+            </div>
+            <div class="form-group">
+                <label>Nama Mahasiswa</label>
+                <input type="text" name="nama_mahasiswa" required>
+            </div>
+            <div class="form-group">
+                <label>User Account (Role Mahasiswa)</label>
+                <select name="id_user">
+                    <option value="">-- Pilih User --</option>
+                    {% for user in user_list %}
+                    <option value="{{ user.id_user }}">{{ user.nama_user }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Prodi</label>
+                <select name="id_prodi">
+                    <option value="">-- Pilih Prodi --</option>
+                    {% for prodi in prodi_list %}
+                    <option value="{{ prodi.id_prodi }}">{{ prodi.nama_prodi }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Simpan</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Edit -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Mahasiswa</h3>
+            <span class="close" onclick="document.getElementById('editModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="nim_old" id="edit_nim_old">
+            <div class="form-group">
+                <label>NIM</label>
+                <input type="text" name="nim" id="edit_nim" required>
+            </div>
+            <div class="form-group">
+                <label>Nama Mahasiswa</label>
+                <input type="text" name="nama_mahasiswa" id="edit_nama_mahasiswa" required>
+            </div>
+            <div class="form-group">
+                <label>User Account (Role Mahasiswa)</label>
+                <select name="id_user" id="edit_id_user">
+                    <option value="">-- Pilih User --</option>
+                    {% for user in user_list %}
+                    <option value="{{ user.id_user }}">{{ user.nama_user }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Prodi</label>
+                <select name="id_prodi" id="edit_id_prodi">
+                    <option value="">-- Pilih Prodi --</option>
+                    {% for prodi in prodi_list %}
+                    <option value="{{ prodi.id_prodi }}">{{ prodi.nama_prodi }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Update</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.edit-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.getElementById('edit_nim_old').value = this.dataset.nim;
+        document.getElementById('edit_nim').value = this.dataset.nim;
+        document.getElementById('edit_nama_mahasiswa').value = this.dataset.nama;
+        document.getElementById('edit_id_user').value = this.dataset.user || '';
+        document.getElementById('edit_id_prodi').value = this.dataset.prodi || '';
+        document.getElementById('editModal').style.display = 'block';
+    });
+});
+window.onclick = function(e) {
+    if (e.target.classList.contains('modal')) e.target.style.display = 'none';
+}
+</script>
+{% endblock %}

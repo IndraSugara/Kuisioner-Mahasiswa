@@ -1,0 +1,121 @@
+<!-- 2301020082_kaprodi_pertanyaan.html - Kelola Pertanyaan oleh 2301020082 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Pertanyaan Kuisioner - Kaprodi{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+    <a href="{% url 'kaprodi_dashboard' %}">Dashboard</a>
+    <a href="{% url 'kaprodi_periode' %}">Periode Kuisioner</a>
+    <a href="{% url 'kaprodi_pertanyaan' %}" class="active">Pertanyaan</a>
+    <a href="{% url 'kaprodi_summary' %}">Summary</a>
+    <a href="{% url 'kaprodi_jawaban' %}">Jawaban Mahasiswa</a>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Pertanyaan Kuisioner</h2>
+        <p style="color: #7f8c8d; margin-bottom: 15px;">Prodi: <strong>{{ prodi.nama_prodi }}</strong></p>
+        <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='block'">Tambah Pertanyaan</button>
+        
+        {% for item in pertanyaan_list %}
+        <div class="card" style="margin-top: 15px; border-left: 4px solid #3498db;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div style="flex: 1;">
+                    <p style="font-weight: 600; color: #2c3e50; margin-bottom: 10px;">{{ item.pertanyaan }}</p>
+                    <p style="font-size: 0.85rem; color: #7f8c8d; margin-bottom: 5px;">Pilihan Jawaban:</p>
+                    <ul style="margin-left: 20px; color: #555;">
+                        {% for pilihan in item.pilihan_jawaban.all %}
+                        <li>{{ pilihan.deskripsi_pilihan }}</li>
+                        {% empty %}
+                        <li style="color: #999;">Belum ada pilihan</li>
+                        {% endfor %}
+                    </ul>
+                    {% if item.linked_periodes %}
+                    <p style="font-size: 0.85rem; color: #27ae60; margin-top: 10px;">
+                        Periode: {% for p in item.linked_periodes %}{{ p.keterangan }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                    </p>
+                    {% endif %}
+                </div>
+                <div style="display: flex; gap: 5px;">
+                    <button class="btn btn-secondary" onclick="linkPeriode({{ item.id_pertanyaan }})">Tambah ke Periode</button>
+                    <form method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id_pertanyaan" value="{{ item.id_pertanyaan }}">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Yakin hapus pertanyaan ini?')">Hapus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: #999; text-align: center; padding: 30px;">Belum ada pertanyaan.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Modal Tambah Pertanyaan -->
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Tambah Pertanyaan</h3>
+            <span class="close" onclick="document.getElementById('addModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <label>Pertanyaan</label>
+                <textarea name="pertanyaan" rows="3" required placeholder="Tuliskan pertanyaan..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Pilihan Jawaban (satu per baris)</label>
+                <div id="pilihan-container">
+                    <input type="text" name="pilihan[]" placeholder="Pilihan 1" style="margin-bottom: 8px;">
+                    <input type="text" name="pilihan[]" placeholder="Pilihan 2" style="margin-bottom: 8px;">
+                    <input type="text" name="pilihan[]" placeholder="Pilihan 3" style="margin-bottom: 8px;">
+                    <input type="text" name="pilihan[]" placeholder="Pilihan 4" style="margin-bottom: 8px;">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">Simpan</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Link Periode -->
+<div id="linkModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Tambahkan ke Periode</h3>
+            <span class="close" onclick="document.getElementById('linkModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="link_periode">
+            <input type="hidden" name="id_pertanyaan" id="link_id_pertanyaan">
+            <div class="form-group">
+                <label>Pilih Periode</label>
+                <select name="id_periode" required>
+                    <option value="">-- Pilih Periode --</option>
+                    {% for periode in periodes %}
+                    <option value="{{ periode.id_periode }}">{{ periode.keterangan }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Tambahkan</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function linkPeriode(id) {
+    document.getElementById('link_id_pertanyaan').value = id;
+    document.getElementById('linkModal').style.display = 'block';
+}
+window.onclick = function(e) {
+    if (e.target.classList.contains('modal')) e.target.style.display = 'none';
+}
+</script>
+{% endblock %}

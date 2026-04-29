@@ -1,0 +1,103 @@
+<!-- 2301020084_admin_fakultas.html - Kelola Fakultas oleh 2301020084 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Kelola Fakultas - Admin{% endblock %}
+
+{% block content %}
+<div class="sidebar">
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+    <a href="{% url 'admin_users' %}">Kelola User</a>
+    <a href="{% url 'admin_fakultas' %}" class="active">Kelola Fakultas</a>
+    <a href="{% url 'admin_jurusan' %}">Kelola Jurusan</a>
+    <a href="{% url 'admin_prodi' %}">Kelola Prodi</a>
+    <a href="{% url 'admin_mahasiswa' %}">Kelola Mahasiswa</a>
+</div>
+
+<div class="main-content">
+    <div class="card">
+        <h2>Kelola Fakultas</h2>
+        <button class="btn btn-primary" onclick="document.getElementById('addModal').style.display='block'">Tambah Fakultas</button>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nama Fakultas</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fakultas in fakultas_list %}
+                <tr>
+                    <td>{{ fakultas.id_fakultas }}</td>
+                    <td>{{ fakultas.nama_fakultas }}</td>
+                    <td>
+                        <button class="btn btn-warning" onclick="editFakultas({{ fakultas.id_fakultas }}, '{{ fakultas.nama_fakultas }}')">Edit</button>
+                        <form method="POST" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="id_fakultas" value="{{ fakultas.id_fakultas }}">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Yakin hapus fakultas ini?')">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" style="text-align: center; color: #999;">Belum ada data fakultas</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tambah -->
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Tambah Fakultas Baru</h3>
+            <span class="close" onclick="document.getElementById('addModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <label>Nama Fakultas</label>
+                <input type="text" name="nama_fakultas" required>
+            </div>
+            <button type="submit" class="btn btn-success">Simpan</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Edit -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Fakultas</h3>
+            <span class="close" onclick="document.getElementById('editModal').style.display='none'">&times;</span>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="id_fakultas" id="edit_id_fakultas">
+            <div class="form-group">
+                <label>Nama Fakultas</label>
+                <input type="text" name="nama_fakultas" id="edit_nama_fakultas" required>
+            </div>
+            <button type="submit" class="btn btn-success">Update</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editFakultas(id, nama) {
+    document.getElementById('edit_id_fakultas').value = id;
+    document.getElementById('edit_nama_fakultas').value = nama;
+    document.getElementById('editModal').style.display = 'block';
+}
+window.onclick = function(e) {
+    if (e.target.classList.contains('modal')) e.target.style.display = 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+<!-- 2301020082_mahasiswa_dashboard.html - Dashboard Mahasiswa oleh 2301020082 -->
+{% extends 'kuisioner/2301020084_base.html' %}
+
+{% block title %}Dashboard Mahasiswa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>Dashboard Mahasiswa</h2>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            <p style="margin: 0;"><strong>NIM:</strong> {{ mahasiswa.nim }}</p>
+            <p style="margin: 5px 0 0;"><strong>Nama:</strong> {{ mahasiswa.nama_mahasiswa }}</p>
+        </div>
+        
+        <h3 style="font-size: 1.1rem; color: #2c3e50; margin-bottom: 15px;">Periode Kuisioner Aktif</h3>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Periode</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for periode in periodes %}
+                <tr>
+                    <td>{{ periode.keterangan }}</td>
+                    <td><span style="padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; background: #d4edda; color: #155724;">Aktif</span></td>
+                    <td><a href="{% url 'mahasiswa_kuisioner' periode.id_periode %}" class="btn btn-primary">Isi Kuisioner</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" style="text-align: center; color: #999;">Tidak ada periode kuisioner yang aktif saat ini.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
